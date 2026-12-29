@@ -1,0 +1,59 @@
+---
+interface Props {
+  command: string;
+  label?: string;
+}
+
+const { command, label = "Copy CLI command" } = Astro.props;
+---
+
+<div class="copy-cmd" role="group" aria-label={label}>
+  <code><span class="prompt" aria-hidden="true">$</span> {command}</code>
+  <button type="button" class="copy-btn" data-copy-cmd={command} aria-label={`Copy ${command}`}>
+    <span data-copy-label>Copy</span>
+  </button>
+</div>
+
+<style>
+  .copy-cmd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: var(--bg-code);
+    color: #f5ede0;
+    border: 1px solid rgb(212 168 83 / 0.32);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.65rem 0.55rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    max-inline-size: 100%;
+  }
+
+  .copy-cmd code {
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .prompt {
+    color: #d4a853;
+    user-select: none;
+  }
+
+  .copy-btn {
+    flex-shrink: 0;
+    border: 1px solid rgb(212 168 83 / 0.35);
+    background: rgb(212 168 83 / 0.14);
+    color: #e8c882;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 650;
+    padding: 0.32rem 0.7rem;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    background: rgb(212 168 83 / 0.25);
+  }
+</style>

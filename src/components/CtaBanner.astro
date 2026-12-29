@@ -1,0 +1,87 @@
+---
+import { SITE } from "../data/site";
+import CopyCommand from "./CopyCommand.astro";
+import Silk from "./Silk.astro";
+
+interface Props {
+  kicker?: string;
+  heading?: string;
+  body?: string;
+  cliCommand?: string;
+}
+
+const {
+  kicker = "Start shipping on infrastructure you own",
+  heading = "Run the Apache-2.0 CLI locally or launch the Hosted Dashboard",
+  body = "Keep every OpenTofu module, Dockerfile, Caddy config, and CI workflow inside your Git repository. Add the OpsCrew Hosted Dashboard when your team wants shared approvals, live logs, drift checks, and cloud spend forecasts.",
+  cliCommand = SITE.cta.cliInit,
+} = Astro.props;
+---
+
+<section class="cta-banner">
+  <div class="cta-silk" aria-hidden="true">
+    <Silk seed={2.4} time={8} />
+  </div>
+  <div class="cta-banner-inner">
+    <p class="kicker">{kicker}</p>
+    <h2>{heading}</h2>
+    <p class="lead">{body}</p>
+    <div class="cta-actions">
+      <a class="btn btn-primary btn-lg" href={SITE.cta.startFree} target="_blank" rel="noopener noreferrer">
+        Start Free on Hosted Dashboard
+      </a>
+      <a class="btn btn-secondary btn-lg" href={SITE.cta.pricing} target="_blank" rel="noopener noreferrer">
+        Compare Plans & Pricing
+      </a>
+      <CopyCommand command={cliCommand} />
+    </div>
+    <p class="cta-proof">
+      Apache-2.0 open-source CLI · No credit card required for free tier · Works with or without an AI API key (--no-ai)
+    </p>
+  </div>
+</section>
+
+<style>
+  .cta-banner {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: clamp(2rem, 4.5vw, 3.25rem);
+    background: var(--bg-elevated);
+  }
+
+  .cta-silk {
+    position: absolute;
+    inset: 0;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .cta-banner-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 0.9rem;
+    max-inline-size: 52rem;
+  }
+
+  .cta-banner h2,
+  .cta-banner .lead {
+    margin: 0;
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    margin-block-start: 0.4rem;
+  }
+
+  .cta-proof {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+</style>

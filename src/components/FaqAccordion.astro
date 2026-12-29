@@ -1,0 +1,42 @@
+---
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  heading?: string;
+  id?: string;
+  items: FaqItem[];
+}
+
+const { heading = "Frequently Asked Questions", id = "faq-heading", items } = Astro.props;
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.answer,
+    },
+  })),
+};
+---
+
+<section class="accordion" aria-labelledby={id}>
+  <h2 id={id} style="margin-block-end: 0.5rem;">{heading}</h2>
+  {
+    items.map((item, idx) => (
+      <details open={idx === 0}>
+        <summary>{item.question}</summary>
+        <div class="accordion-body">
+          <p style="margin: 0;">{item.answer}</p>
+        </div>
+      </details>
+    ))
+  }
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+</section>

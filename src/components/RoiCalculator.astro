@@ -1,0 +1,242 @@
+---
+import { SITE } from "../data/site";
+---
+
+<section class="roi-box" aria-labelledby="roi-heading">
+  <div class="roi-header">
+    <p class="kicker">Cloud cost & setup estimator</p>
+    <h2 id="roi-heading">Estimate your PaaS-to-owned-cloud savings</h2>
+    <p class="lead" style="margin: 0;">
+      Compare typical seat-billed PaaS spend against running plain OpenTofu, Docker, and zero-downtime <code>kamal-proxy</code> deployments on Hetzner, DigitalOcean, or your own cloud account.
+    </p>
+  </div>
+
+  <div class="roi-grid">
+    <form class="roi-controls" id="roi-form" aria-label="AI DevOps savings calculator inputs">
+      <div class="field">
+        <div class="field-top">
+          <label for="roi-apps">Production apps & services</label>
+          <output id="roi-apps-out" for="roi-apps">3 apps</output>
+        </div>
+        <input id="roi-apps" type="range" min="1" max="15" value="3" />
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="roi-paas">Current monthly PaaS spend (Vercel, Render, Heroku, etc.)</label>
+          <output id="roi-paas-out" for="roi-paas">$360/mo</output>
+        </div>
+        <input id="roi-paas" type="range" min="80" max="3000" step="20" value="360" />
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="roi-team">Engineers deploying weekly</label>
+          <output id="roi-team-out" for="roi-team">4 engineers</output>
+        </div>
+        <input id="roi-team" type="range" min="1" max="25" value="4" />
+      </div>
+
+      <p class="roi-footnote">
+        Illustrative estimate comparing managed PaaS bills against right-sized VPS instances (~$18/app/mo baseline + overhead) provisioned with OpsCrew's Apache-2.0 CLI. Run <code>npx opscrew design</code> on your repo for provider-specific pricing.
+      </p>
+    </form>
+
+    <div class="roi-results" aria-live="polite">
+      <div class="roi-stat-primary">
+        <span class="roi-stat-label">Estimated annual cloud savings</span>
+        <strong class="roi-stat-value" id="roi-annual-savings">$3,540</strong>
+        <span class="roi-stat-sub" id="roi-monthly-compare">~$65/mo on owned cloud vs $360/mo on PaaS</span>
+      </div>
+
+      <div class="roi-stat-row">
+        <div class="roi-mini-stat">
+          <span class="roi-stat-label">Estimated setup time saved</span>
+          <strong id="roi-hours-saved">~36 hrs</strong>
+          <span class="roi-stat-sub">vs hand-writing IaC & CI/CD</span>
+        </div>
+        <div class="roi-mini-stat">
+          <span class="roi-stat-label">Infrastructure ownership</span>
+          <strong>Plain files in Git</strong>
+          <span class="roi-stat-sub">OpenTofu, Docker, Caddy & CI</span>
+        </div>
+      </div>
+
+      <div class="roi-cta">
+        <a class="btn btn-primary" href={SITE.cta.startFree} target="_blank" rel="noopener noreferrer">
+          Start Free on Hosted Dashboard
+        </a>
+        <a class="btn btn-secondary" href={SITE.cta.pricing} target="_blank" rel="noopener noreferrer">
+          View Team Plans
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const appsInput = document.getElementById("roi-apps") as HTMLInputElement | null;
+  const paasInput = document.getElementById("roi-paas") as HTMLInputElement | null;
+  const teamInput = document.getElementById("roi-team") as HTMLInputElement | null;
+
+  const appsOut = document.getElementById("roi-apps-out");
+  const paasOut = document.getElementById("roi-paas-out");
+  const teamOut = document.getElementById("roi-team-out");
+
+  const annualEl = document.getElementById("roi-annual-savings");
+  const monthlyCompareEl = document.getElementById("roi-monthly-compare");
+  const hoursEl = document.getElementById("roi-hours-saved");
+
+  const fmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+  const recalc = () => {
+    if (!appsInput || !paasInput || !teamInput) return;
+    const apps = Number(appsInput.value);
+    const paasMonthly = Number(paasInput.value);
+    const team = Number(teamInput.value);
+
+    const ownedMonthly = Math.max(15, Math.round(apps * 18 + Math.min(paasMonthly * 0.08, 120)));
+    const monthlySaved = Math.max(0, paasMonthly - ownedMonthly);
+    const annualSaved = monthlySaved * 12;
+    const hoursSaved = Math.round(apps * 10 + team * 1.5);
+
+    if (appsOut) appsOut.textContent = `${apps} ${apps === 1 ? "app" : "apps"}`;
+    if (paasOut) paasOut.textContent = `${fmt.format(paasMonthly)}/mo`;
+    if (teamOut) teamOut.textContent = `${team} ${team === 1 ? "engineer" : "engineers"}`;
+
+    if (annualEl) annualEl.textContent = fmt.format(annualSaved);
+    if (monthlyCompareEl) {
+      monthlyCompareEl.textContent = `~${fmt.format(ownedMonthly)}/mo on owned cloud vs ${fmt.format(paasMonthly)}/mo on PaaS`;
+    }
+    if (hoursEl) hoursEl.textContent = `~${hoursSaved} hrs`;
+  };
+
+  appsInput?.addEventListener("input", recalc);
+  paasInput?.addEventListener("input", recalc);
+  teamInput?.addEventListener("input", recalc);
+  recalc();
+</script>
+
+<style>
+  .roi-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+
+  .roi-header {
+    display: grid;
+    gap: 0.55rem;
+    margin-block-end: 2rem;
+  }
+
+  .roi-header h2 {
+    margin: 0;
+  }
+
+  .roi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  .roi-controls {
+    display: grid;
+    gap: 1.35rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .field-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .field-top label {
+    font-weight: 550;
+    color: var(--text);
+  }
+
+  .field-top output {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--accent-strong);
+  }
+
+  input[type="range"] {
+    inline-size: 100%;
+    accent-color: var(--accent-strong);
+    cursor: pointer;
+  }
+
+  .roi-footnote {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .roi-results {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .roi-stat-primary {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .roi-stat-label {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .roi-stat-value {
+    font-size: clamp(2.1rem, 4vw, 2.9rem);
+    line-height: 1.05;
+    color: var(--accent-strong);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+
+  .roi-stat-sub {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .roi-stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--border);
+  }
+
+  .roi-mini-stat {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .roi-mini-stat strong {
+    font-size: 1.15rem;
+    color: var(--text);
+  }
+
+  .roi-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

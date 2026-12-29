@@ -1,0 +1,562 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Silk from "../components/Silk.astro";
+import MediaFrame from "../components/MediaFrame.astro";
+import CopyCommand from "../components/CopyCommand.astro";
+import RoiCalculator from "../components/RoiCalculator.astro";
+import FaqAccordion from "../components/FaqAccordion.astro";
+import CtaBanner from "../components/CtaBanner.astro";
+import { SITE, PIPELINE_STEPS, COMPARISON_ROWS, HOME_FAQS } from "../data/site";
+
+const hubs = (await getCollection("hubs")).sort((a, b) => a.data.order - b.data.order);
+const caseStudies = (await getCollection("caseStudies")).sort((a, b) => a.data.order - b.data.order);
+
+const softwareSchema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "OpsCrew AI DevOps CLI & MCP Server",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Linux, macOS, Windows",
+  url: SITE.mainDomain,
+  downloadUrl: SITE.npmUrl,
+  license: "https://www.apache.org/licenses/LICENSE-2.0",
+  offers: [
+    {
+      "@type": "Offer",
+      name: "Open-Source AI DevOps CLI (Apache-2.0)",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    {
+      "@type": "Offer",
+      name: "OpsCrew Hosted Dashboard (Free Tier & Team Plans)",
+      url: SITE.cta.pricing,
+      price: "0",
+      priceCurrency: "USD",
+    },
+  ],
+};
+
+const videoSchema = {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  name: "OpsCrew Hosted Dashboard & AI DevOps Walkthrough",
+  description:
+    "Live walkthrough of the OpsCrew Hosted Dashboard: multi-project overview, plan-hash approvals, drift and security alerts, and cloud spend forecasting.",
+  thumbnailUrl: SITE.media.architectureDiagram,
+  contentUrl: SITE.media.dashboardVideo,
+  uploadDate: "2026-12-01",
+};
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "OpsCrew AI DevOps Hub",
+  url: SITE.url,
+  description:
+    "Open-source AI DevOps guides, architecture hubs, and production case studies by OpsCrew.",
+};
+---
+
+<BaseLayout
+  title="AI DevOps Platform & Open-Source CLI — OpsCrew | Zero-Lock-In Production Deployments"
+  description="AI DevOps without vendor lock-in. OpsCrew turns any Git repository into hardened, zero-downtime OpenTofu, Docker, Caddy, and CI/CD infrastructure on your own cloud — with Claude Code, Codex, Antigravity, and MCP."
+  keywords={[
+    "AI DevOps",
+    "AI DevOps tools",
+    "AI DevOps platform",
+    "open-source AI DevOps",
+    "AI DevOps CLI",
+    "AI infrastructure as code",
+    "MCP DevOps server",
+    "zero-downtime deployment",
+    "OpsCrew",
+  ]}
+  jsonLd={[websiteSchema, softwareSchema, videoSchema]}
+>
+  <!-- HERO OVER OPSCREW SILK -->
+  <section class="hero">
+    <div class="hero-silk" aria-hidden="true">
+      <Silk seed={0.8} time={2} />
+    </div>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="kicker">Open-source AI DevOps · Apache-2.0</p>
+        <h1>AI DevOps that ships hardened production on your own cloud</h1>
+        <p class="lead">
+          Take any repo on GitHub, GitLab, Gitea, Forgejo, Bitbucket, or Azure DevOps to zero-downtime production on Hetzner, AWS, GCP, Azure, or your own VPS. Every file is plain OpenTofu, Docker, Caddy, and CI/CD committed to Git—approved by SHA-256 plan hash.
+        </p>
+
+        <div class="hero-ctas">
+          <a class="btn btn-primary btn-lg" href={SITE.cta.startFree} target="_blank" rel="noopener noreferrer">
+            Start Free on Hosted Dashboard
+          </a>
+          <a class="btn btn-secondary btn-lg" href={SITE.cta.pricing} target="_blank" rel="noopener noreferrer">
+            View Plans & Pricing
+          </a>
+          <CopyCommand command={SITE.cta.cliInit} label="Quickstart CLI command" />
+        </div>
+
+        <ul class="hero-facts" aria-label="Core OpsCrew guarantees">
+          <li>Plain OpenTofu, Docker & CI files in Git</li>
+          <li>Every apply gated by SHA-256 plan hash</li>
+          <li>13+ VPS providers + AWS, GCP & Azure plugins</li>
+          <li>Native Claude Code, Codex, Antigravity & MCP</li>
+        </ul>
+      </div>
+
+      <div class="hero-media">
+        <MediaFrame
+          type="image"
+          src={SITE.media.headerGif}
+          alt="OpsCrew open-source AI DevOps CLI and MCP workflow animation for zero-downtime deployments"
+          label="Live workflow"
+          caption="From Git repository scan to costed OpenTofu plan, server hardening, and zero-downtime TLS deploy."
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- OFFICIAL HOSTED DASHBOARD VIDEO SHOWCASE -->
+  <section class="section section-alt" aria-labelledby="dashboard-video-heading">
+    <div class="container split-showcase">
+      <div class="split-copy">
+        <p class="kicker">Hosted dashboard walkthrough</p>
+        <h2 id="dashboard-video-heading">Watch OpsCrew run production across projects and teams</h2>
+        <p class="lead">
+          The Apache-2.0 CLI stays free forever. When your team manages multiple apps, environments, and AI coding agents, the optional Hosted Dashboard gives you a shared control plane without sacrificing plain files in Git.
+        </p>
+        <ul class="check-list">
+          <li>Centralized SHA-256 plan approvals and audit history</li>
+          <li>Live container logs streamed from the read-only OpsCrew server agent</li>
+          <li>Scheduled 6-hour drift checks, nightly repo scans, and Slack/Discord alerts</li>
+          <li>Monthly cloud spend forecasts across Hetzner, AWS, GCP, Azure, and VPS hosts</li>
+        </ul>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 0.5rem;">
+          <a class="btn btn-primary" href={SITE.cta.startFree} target="_blank" rel="noopener noreferrer">
+            Try the Hosted Dashboard Free
+          </a>
+          <a class="btn btn-secondary" href={SITE.youtubeUrl} target="_blank" rel="noopener noreferrer">
+            More Demos on YouTube ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="split-media">
+        <MediaFrame
+          type="video"
+          src={SITE.media.dashboardVideo}
+          poster={SITE.media.architectureDiagram}
+          alt="Official OpsCrew Hosted Dashboard video showing project overview, alerts, drift checks, approvals, and spend forecasts"
+          label="Official demo"
+          caption="OpsCrew Hosted Dashboard (app.opscrew.dev) — free for one app, no card required."
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE + 6 DETERMINISTIC STAGES -->
+  <section class="section" aria-labelledby="pipeline-heading">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">Deterministic AI DevOps lifecycle</p>
+        <h2 id="pipeline-heading">Six inspectable stages from repository to verified TLS</h2>
+        <p class="lead">
+          AI handles repository analysis, architecture options, and pull-request preparation. Deterministic OpenTofu plans, policy checks, and SHA-256 human approvals control every real mutation.
+        </p>
+      </div>
+
+      <div class="architecture-split">
+        <ol class="stage-list">
+          {
+            PIPELINE_STEPS.map((item) => (
+              <li class="stage-item">
+                <span class="stage-num" aria-hidden="true">{item.step}</span>
+                <div class="stage-content">
+                  <div class="stage-top">
+                    <h3>{item.title}</h3>
+                    <code class="stage-cmd">{item.cmd}</code>
+                  </div>
+                  <p>{item.desc}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="architecture-visuals">
+          <MediaFrame
+            type="image"
+            src={SITE.media.architectureDiagram}
+            alt="OpsCrew architecture from Git platforms through CLI, Claude Code, Codex and MCP to Hetzner, AWS, GCP, Azure or your own VPS"
+            label="System architecture"
+            caption="Git platforms → OpsCrew CLI & MCP → Hetzner, AWS, GCP, Azure, or your own server."
+          />
+          <MediaFrame
+            type="image"
+            src={SITE.media.deployFlowDiagram}
+            alt="OpsCrew zero-downtime deploy flow using kamal-proxy behind Caddy with migrations, 60s health check, 30s draining, and digest rollback"
+            label="Zero-downtime deploy flow"
+            caption="kamal-proxy behind Caddy/nginx: one-off migrations, 60s health check, 30s draining, and instant digest rollback."
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEDICATED AI DEVOPS TOPIC HUBS (Editorial List, Zero Card-Wall Slop) -->
+  <section class="section section-alt" aria-labelledby="hubs-heading">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">Dedicated AI DevOps hubs</p>
+        <h2 id="hubs-heading">Technical blueprints for every AI DevOps architecture</h2>
+        <p class="lead">
+          Deep-dive engineering guides covering MCP agent workflows, zero-downtime deployments, server hardening, multi-cloud VPS strategies, and PaaS migrations.
+        </p>
+      </div>
+
+      <ol class="editorial-list">
+        {
+          hubs.map((hub) => (
+            <li class="editorial-row">
+              <div>
+                <div class="meta-row" style="margin-block-end: 0.35rem;">
+                  <span class="meta-accent">{hub.data.badge}</span>
+                  <span>{hub.data.readingTime}</span>
+                </div>
+                <h3 style="margin: 0; font-size: 1.2rem;">
+                  <a style="color: var(--text); text-decoration: none;" href={`/hubs/${hub.id}/`}>
+                    {hub.data.title}
+                  </a>
+                </h3>
+              </div>
+              <p style="margin: 0; color: var(--text-secondary); font-size: 0.94rem;">
+                {hub.data.description}
+              </p>
+              <a class="row-link" href={`/hubs/${hub.id}/`}>Read hub →</a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE ROI CALCULATOR -->
+  <section class="section" aria-label="AI DevOps ROI Calculator">
+    <div class="container">
+      <RoiCalculator />
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE CASE STUDIES -->
+  <section class="section section-alt" aria-labelledby="cases-heading">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">Architecture case studies & benchmarks</p>
+        <h2 id="cases-heading">Production topologies, before-and-after spend, and exact CLI commands</h2>
+        <p class="lead">
+          Reference deployment scenarios grounded in OpsCrew's real OpenTofu, WireGuard, MCP, and retargeting workflows.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {
+          caseStudies.map((cs) => (
+            <article class="panel panel-link">
+              <div class="meta-row">
+                <span class="meta-accent">{cs.data.category}</span>
+                <span>{cs.data.cloudTarget}</span>
+              </div>
+              <h3 style="margin: 0;">
+                <a style="color: var(--text); text-decoration: none;" href={`/case-studies/${cs.id}/`}>
+                  {cs.data.title}
+                </a>
+              </h3>
+              <p style="margin: 0; color: var(--text-secondary); font-size: 0.94rem;">
+                {cs.data.description}
+              </p>
+              <div class="case-metrics">
+                {cs.data.metrics.slice(0, 3).map((m) => (
+                  <div class="case-metric">
+                    <strong>{m.value}</strong>
+                    <span>{m.label}</span>
+                  </div>
+                ))}
+              </div>
+              <a style="font-weight: 600; text-decoration: none;" href={`/case-studies/${cs.id}/`}>
+                Read case study →
+              </a>
+            </article>
+          ))
+        }
+      </div>
+
+      <div style="margin-block-start: 1.75rem;">
+        <a class="btn btn-secondary" href="/case-studies/">Browse All Case Studies →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARISON MATRIX -->
+  <section class="section" aria-labelledby="compare-heading">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">Architectural comparison</p>
+        <h2 id="compare-heading">OpsCrew AI DevOps vs Managed PaaS, Coolify/Dokploy & DIY Terraform</h2>
+        <p class="lead">
+          Get PaaS-level speed without giving up Git-owned Infrastructure as Code, paying per-seat hosting markups, or babysitting a control-plane server.
+        </p>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="compare-table-caption" class="table-wrapper">
+        <table class="data-table">
+          <caption id="compare-table-caption">
+            Comparison of OpsCrew AI DevOps vs Managed PaaS vs Self-Hosted PaaS vs DIY IaC
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Capability</th>
+              <th scope="col" class="highlight-col">OpsCrew (AI DevOps)</th>
+              <th scope="col">Managed PaaS (Vercel / Render)</th>
+              <th scope="col">Self-Hosted PaaS (Coolify / Dokploy)</th>
+              <th scope="col">DIY Terraform + Kamal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              COMPARISON_ROWS.map((row) => (
+                <tr>
+                  <th scope="row">{row.capability}</th>
+                  <td class="highlight-col" data-label="OpsCrew (AI DevOps)">{row.opscrew}</td>
+                  <td data-label="Managed PaaS">{row.paas}</td>
+                  <td data-label="Self-Hosted PaaS">{row.selfPaaS}</td>
+                  <td data-label="DIY Terraform + Kamal">{row.diy}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-alt" aria-label="AI DevOps Frequently Asked Questions">
+    <div class="container" style="max-inline-size: 56rem;">
+      <FaqAccordion heading="AI DevOps & OpsCrew FAQ" items={HOME_FAQS} />
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="section">
+    <div class="container">
+      <CtaBanner />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(3rem, 6vw, 5.25rem);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .hero-silk {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+
+  .hero-copy {
+    display: grid;
+    gap: 1.1rem;
+    max-inline-size: 54rem;
+  }
+
+  .hero-copy h1,
+  .hero-copy .lead {
+    margin: 0;
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    margin-block-start: 0.35rem;
+  }
+
+  .hero-facts {
+    list-style: none;
+    margin: 0.4rem 0 0;
+    padding: 1rem 0 0;
+    border-block-start: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  .hero-facts li::before {
+    content: "— ";
+    color: var(--accent);
+  }
+
+  .split-showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 4vw, 3.25rem);
+    align-items: center;
+  }
+
+  @media (max-width: 58rem) {
+    .split-showcase {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .split-copy {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .split-copy h2,
+  .split-copy .lead {
+    margin: 0;
+  }
+
+  .check-list {
+    list-style: none;
+    margin: 0.25rem 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+  }
+
+  .check-list li::before {
+    content: "✓ ";
+    color: var(--accent-strong);
+    font-weight: 700;
+    margin-inline-end: 0.35rem;
+  }
+
+  .architecture-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(2rem, 4vw, 3rem);
+    align-items: start;
+  }
+
+  @media (max-width: 60rem) {
+    .architecture-split {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .stage-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .stage-item {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.15rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .stage-num {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent-strong);
+    padding-block-start: 0.15rem;
+  }
+
+  .stage-content {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .stage-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+  }
+
+  .stage-top h3 {
+    margin: 0;
+    font-size: 1.075rem;
+  }
+
+  .stage-cmd {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent-strong);
+    background: var(--bg-surface);
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+  }
+
+  .stage-content p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.93rem;
+  }
+
+  .architecture-visuals {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .row-link {
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .case-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-block: 0.85rem;
+    margin-block-start: auto;
+    border-block: 1px solid var(--border);
+  }
+
+  .case-metric {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .case-metric strong {
+    font-size: 1.15rem;
+    color: var(--accent-strong);
+  }
+
+  .case-metric span {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+</style>

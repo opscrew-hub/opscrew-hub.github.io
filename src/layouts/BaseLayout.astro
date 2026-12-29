@@ -1,0 +1,256 @@
+---
+import "../styles/global.css";
+import { SITE, NAV_LINKS } from "../data/site";
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: "website" | "article";
+  keywords?: string[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = "website",
+  keywords = ["AI DevOps", "OpsCrew", "AI DevOps CLI", "MCP server", "OpenTofu", "zero-downtime deployment"],
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
+const currentPath = Astro.url.pathname;
+
+const orgSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE.name,
+  url: SITE.mainDomain,
+  sameAs: [SITE.githubOrgUrl, SITE.githubRepoUrl, SITE.docsUrl, SITE.npmUrl, SITE.youtubeUrl],
+};
+
+const schemaItems = Array.isArray(jsonLd) ? [orgSchema, ...jsonLd] : jsonLd ? [orgSchema, jsonLd] : [orgSchema];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0c0a09" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords.join(", ")} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="OpsCrew AI DevOps" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={SITE.ogImage} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={SITE.ogImage} />
+
+    {
+      schemaItems.map((schema) => (
+        <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      ))
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header" id="site-header">
+      <div class="container header-inner" id="header-inner">
+        <a class="site-logo" href="/">
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+          <span>OpsCrew</span>
+          <span class="site-logo-sub">AI DevOps</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+            <span>Menu</span>
+          </button>
+
+          <ul id="site-menu" class="site-menu" popover="auto">
+            {
+              NAV_LINKS.map((link) => {
+                const isCurrent =
+                  !link.external &&
+                  (link.href === "/" ? currentPath === "/" : currentPath.startsWith(link.href));
+                return (
+                  <li>
+                    <a
+                      href={link.href}
+                      aria-current={isCurrent ? "page" : undefined}
+                      target={link.external ? "_blank" : undefined}
+                      rel={link.external ? "noopener noreferrer" : undefined}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </nav>
+
+        <div class="header-actions">
+          <a class="btn btn-primary btn-sm" href={SITE.cta.startFree} target="_blank" rel="noopener noreferrer">
+            Start Free
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="site-logo" href="/">
+              <img src="/favicon.svg" alt="" width="24" height="24" />
+              <span>OpsCrew</span>
+            </a>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-block: 0.75rem 1rem; max-inline-size: 32ch;">
+              Open-source AI DevOps CLI, MCP server, and hosted control plane. Plain OpenTofu, Docker, Caddy, and CI/CD in your own Git repo.
+            </p>
+            <a class="btn btn-primary btn-sm" href={SITE.cta.startFree} target="_blank" rel="noopener noreferrer">
+              Launch Free Dashboard
+            </a>
+          </div>
+
+          <div>
+            <div class="footer-heading">AI DevOps Hubs</div>
+            <ul class="footer-list">
+              <li><a href="/hubs/ai-devops/">Complete AI DevOps Guide</a></li>
+              <li><a href="/hubs/ai-devops-agents-mcp/">AI Agents, Claude Code & MCP</a></li>
+              <li><a href="/hubs/zero-downtime-deployment/">Zero-Downtime Deployment</a></li>
+              <li><a href="/hubs/ai-devops-security-hardening/">Security & Server Hardening</a></li>
+              <li><a href="/hubs/ai-devops-multi-cloud-vps/">Multi-Cloud & VPS Guide</a></li>
+              <li><a href="/hubs/ai-devops-vs-paas/">AI DevOps vs PaaS & Coolify</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="footer-heading">Case Studies</div>
+            <ul class="footer-list">
+              <li><a href="/case-studies/">All Case Studies</a></li>
+              <li><a href="/case-studies/nextjs-saas-paas-to-hetzner/">Next.js PaaS to Hetzner Cloud</a></li>
+              <li><a href="/case-studies/multi-service-gitlab-private-network/">Multi-Service WireGuard Hardening</a></li>
+              <li><a href="/case-studies/ai-coding-team-mcp-workflow/">Claude Code & Codex MCP Infra</a></li>
+              <li><a href="/case-studies/zero-downtime-cloud-retarget/">Zero-Downtime Cloud Retarget</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="footer-heading">OpsCrew Ecosystem</div>
+            <ul class="footer-list">
+              <li><a href={SITE.cta.startFree} target="_blank" rel="noopener noreferrer">Hosted Dashboard (Free)</a></li>
+              <li><a href={SITE.cta.pricing} target="_blank" rel="noopener noreferrer">Pricing & Team Plans</a></li>
+              <li><a href={SITE.docsUrl} target="_blank" rel="noopener noreferrer">Official Documentation</a></li>
+              <li><a href={SITE.blogUrl} target="_blank" rel="noopener noreferrer">OpsCrew Engineering Blog</a></li>
+              <li><a href={SITE.githubRepoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository (Apache-2.0)</a></li>
+              <li><a href={SITE.youtubeUrl} target="_blank" rel="noopener noreferrer">OpsCrew on YouTube</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© {new Date().getFullYear()} OpsCrew (`opscrew-hub`). CLI licensed under Apache-2.0.</span>
+          <span>Zero vendor lock-in · Plain OpenTofu, Docker, Caddy & CI/CD in your repo.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js";
+        document.head.appendChild(s);
+      }
+
+      const header = document.getElementById("site-header");
+      const inner = document.getElementById("header-inner");
+      const menu = document.getElementById("site-menu");
+
+      if (header && inner && menu) {
+        let lastCollapsedWidth = 0;
+
+        const updateNav = () => {
+          const isWide = header.classList.contains("is-wide");
+          const currentWidth = header.clientWidth;
+          if (!isWide && currentWidth <= lastCollapsedWidth) return;
+
+          const wasOpen = !isWide && menu.matches(":popover-open");
+          header.classList.add("is-measuring");
+          header.classList.add("is-wide");
+          menu.removeAttribute("popover");
+
+          const fits = inner.scrollWidth <= inner.clientWidth + 1;
+          if (!fits) {
+            header.classList.remove("is-wide");
+            menu.setAttribute("popover", "auto");
+            lastCollapsedWidth = currentWidth;
+            if (wasOpen && typeof menu.showPopover === "function") {
+              try {
+                menu.showPopover();
+              } catch {}
+            }
+          } else {
+            lastCollapsedWidth = 0;
+          }
+
+          requestAnimationFrame(() => header.classList.remove("is-measuring"));
+        };
+
+        const ro = new ResizeObserver(updateNav);
+        ro.observe(header);
+        updateNav();
+      }
+
+      document.addEventListener("click", async (event) => {
+        const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-copy-cmd]");
+        if (!btn) return;
+        const cmd = btn.getAttribute("data-copy-cmd");
+        if (!cmd) return;
+        try {
+          await navigator.clipboard.writeText(cmd);
+          const label = btn.querySelector("[data-copy-label]");
+          if (label) {
+            const orig = label.textContent;
+            label.textContent = "Copied!";
+            setTimeout(() => {
+              label.textContent = orig;
+            }, 1800);
+          }
+        } catch {}
+      });
+    </script>
+  </body>
+</html>

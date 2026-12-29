@@ -1,0 +1,99 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import MediaFrame from "../../components/MediaFrame.astro";
+import CtaBanner from "../../components/CtaBanner.astro";
+import { SITE } from "../../data/site";
+
+const hubs = (await getCollection("hubs")).sort((a, b) => a.data.order - b.data.order);
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "AI DevOps", item: SITE.url + "/" },
+    { "@type": "ListItem", position: 2, name: "Topic Hubs", item: SITE.url + "/hubs/" },
+  ],
+};
+---
+
+<BaseLayout
+  title="AI DevOps Topic Hubs & Technical Blueprints — OpsCrew"
+  description="Deep-dive AI DevOps hubs covering MCP agents, Claude Code & Codex infrastructure, zero-downtime deployments, server security hardening, multi-cloud VPS strategies, and PaaS alternatives."
+  keywords={["AI DevOps hubs", "AI DevOps guides", "MCP DevOps", "zero-downtime deployment", "server hardening", "OpsCrew"]}
+  jsonLd={breadcrumbSchema}
+>
+  <section class="section">
+    <div class="container">
+      <nav aria-label="Breadcrumb" class="breadcrumb">
+        <a href="/">AI DevOps</a> <span aria-hidden="true">/</span> <span>Topic Hubs</span>
+      </nav>
+      <div class="section-head" style="margin-block-start: 1rem;">
+        <p class="kicker">AI DevOps knowledge architecture</p>
+        <h1>Dedicated AI DevOps topic hubs</h1>
+        <p class="lead">
+          Each hub is a complete engineering blueprint for combining AI-assisted planning with deterministic OpenTofu, Docker, Caddy, and CI/CD pipelines you own outright.
+        </p>
+      </div>
+
+      <ol class="editorial-list">
+        {
+          hubs.map((hub) => (
+            <li class="editorial-row">
+              <div>
+                <div class="meta-row" style="margin-block-end: 0.35rem;">
+                  <span class="meta-accent">{hub.data.badge}</span>
+                  <span>{hub.data.readingTime}</span>
+                </div>
+                <h2 style="font-size: 1.25rem; margin: 0;">
+                  <a style="color: var(--text); text-decoration: none;" href={`/hubs/${hub.id}/`}>
+                    {hub.data.title}
+                  </a>
+                </h2>
+              </div>
+              <p style="margin: 0; color: var(--text-secondary); font-size: 0.94rem;">
+                {hub.data.description}
+              </p>
+              <a href={`/hubs/${hub.id}/`} style="font-weight: 600; text-decoration: none; white-space: nowrap;">
+                Read hub →
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div style="margin-block-start: 3rem;">
+        <MediaFrame
+          type="video"
+          src={SITE.media.dashboardVideo}
+          poster={SITE.media.architectureDiagram}
+          alt="Official OpsCrew Hosted Dashboard walkthrough video"
+          label="Hosted dashboard walkthrough"
+          caption="See how OpsCrew brings multi-repo approvals, drift alerts, and spend forecasts together."
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <CtaBanner />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .breadcrumb {
+    display: flex;
+    gap: 0.45rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  .breadcrumb a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    color: var(--accent-strong);
+  }
+</style>

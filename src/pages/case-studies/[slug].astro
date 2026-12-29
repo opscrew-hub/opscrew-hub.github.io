@@ -1,0 +1,217 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CopyCommand from "../../components/CopyCommand.astro";
+import MediaFrame from "../../components/MediaFrame.astro";
+import CtaBanner from "../../components/CtaBanner.astro";
+import { SITE } from "../../data/site";
+
+export async function getStaticPaths() {
+  const caseStudies = await getCollection("caseStudies");
+  return caseStudies.map((cs) => ({
+    params: { slug: cs.id },
+    props: { cs },
+  }));
+}
+
+const { cs } = Astro.props;
+const { Content } = await render(cs);
+const allHubs = await getCollection("hubs");
+const relatedHubs = allHubs.filter((h) => cs.data.relatedHubs.includes(h.id));
+
+const canonicalPath = `/case-studies/${cs.id}/`;
+const pageUrl = new URL(canonicalPath, SITE.url).toString();
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: cs.data.seoTitle,
+  description: cs.data.description,
+  dateModified: cs.data.updatedDate,
+  author: { "@type": "Organization", name: "OpsCrew", url: SITE.mainDomain },
+  publisher: { "@type": "Organization", name: "OpsCrew", url: SITE.mainDomain },
+  mainEntityOfPage: pageUrl,
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "AI DevOps", item: SITE.url + "/" },
+    { "@type": "ListItem", position: 2, name: "Case Studies", item: SITE.url + "/case-studies/" },
+    { "@type": "ListItem", position: 3, name: cs.data.title, item: pageUrl },
+  ],
+};
+---
+
+<BaseLayout
+  title={cs.data.seoTitle}
+  description={cs.data.description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  keywords={[cs.data.primaryKeyword, "AI DevOps case study", "OpsCrew", ...cs.data.stack]}
+  jsonLd={[articleSchema, breadcrumbSchema]}
+>
+  <article>
+    <header class="case-hero">
+      <div class="container">
+        <nav aria-label="Breadcrumb" class="breadcrumb">
+          <a href="/">AI DevOps</a> <span aria-hidden="true">/</span>
+          <a href="/case-studies/">Case Studies</a> <span aria-hidden="true">/</span>
+          <span>{cs.data.category}</span>
+        </nav>
+
+        <div class="meta-row" style="margin-block: 1rem 0.75rem;">
+          <span class="meta-accent">{cs.data.category}</span>
+          <span>{cs.data.scenarioLabel}</span>
+          <span>Target: {cs.data.cloudTarget}</span>
+        </div>
+
+        <h1 style="max-inline-size: 26ch; margin-block-end: 1rem;">{cs.data.title}</h1>
+        <p class="lead" style="margin-block-end: 1.75rem;">{cs.data.description}</p>
+
+        <div class="grid-3">
+          {
+            cs.data.metrics.map((m) => (
+              <div class="panel">
+                <strong style="font-size: 1.9rem; line-height: 1.1; color: var(--accent-strong);">{m.value}</strong>
+                <span style="font-weight: 600; color: var(--text);">{m.label}</span>
+                <span style="font-size: 0.86rem; color: var(--text-muted);">{m.detail}</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="container" style="max-inline-size: 56rem;">
+        <div class="stack-bar">
+          <strong>Stack & components:</strong>
+          <span>{cs.data.stack.join(" · ")}</span>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="ba-caption" class="table-wrapper" style="margin-block: 2rem;">
+          <table class="data-table">
+            <caption id="ba-caption">Before vs After OpsCrew AI DevOps</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dimension</th>
+                <th scope="col">{cs.data.beforeAfter.beforeLabel}</th>
+                <th scope="col" class="highlight-col">{cs.data.beforeAfter.afterLabel}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                cs.data.beforeAfter.rows.map((r) => (
+                  <tr>
+                    <th scope="row">{r.dimension}</th>
+                    <td data-label={cs.data.beforeAfter.beforeLabel}>{r.before}</td>
+                    <td class="highlight-col" data-label={cs.data.beforeAfter.afterLabel}>{r.after}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <div style="margin-block: 2.25rem;">
+          <MediaFrame
+            type="video"
+            src={SITE.media.dashboardVideo}
+            poster={SITE.media.deployFlowDiagram}
+            alt="Official OpsCrew Hosted Dashboard walkthrough video"
+            label="Hosted dashboard in action"
+            caption="Monitor live deploys, drift checks, approvals, and spend forecasts across all environments."
+          />
+        </div>
+
+        <div class="reproduce-box">
+          <h2 style="font-size: 1.2rem; margin: 0 0 0.5rem;">Reproduce this workflow on your own repo</h2>
+          <p style="margin: 0 0 1rem; color: var(--text-secondary); font-size: 0.94rem;">
+            Start with the Apache-2.0 CLI locally, or connect your repository in the OpsCrew Hosted Dashboard for team approvals and live monitoring.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+            <CopyCommand command={cs.data.cliSnippet} />
+            <a class="btn btn-primary" href={SITE.cta.startFree} target="_blank" rel="noopener noreferrer">
+              Start Free Dashboard
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {
+      relatedHubs.length > 0 && (
+        <section class="section section-alt">
+          <div class="container">
+            <h2 style="margin-block-end: 1.5rem;">Related AI DevOps topic hubs</h2>
+            <div class="grid-3">
+              {relatedHubs.map((rh) => (
+                <article class="panel panel-link">
+                  <span class="meta-accent" style="font-size: 0.84rem;">{rh.data.badge}</span>
+                  <h3 style="margin: 0;">
+                    <a style="color: var(--text); text-decoration: none;" href={`/hubs/${rh.id}/`}>
+                      {rh.data.title}
+                    </a>
+                  </h3>
+                  <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">{rh.data.description}</p>
+                  <a href={`/hubs/${rh.id}/`} style="font-weight: 600; text-decoration: none; margin-block-start: auto;">
+                    Explore hub →
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section">
+      <div class="container">
+        <CtaBanner cliCommand={cs.data.cliSnippet} />
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  .breadcrumb a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  .case-hero {
+    padding-block: clamp(2.25rem, 5vw, 3.75rem);
+    background: var(--bg-elevated);
+    border-block-end: 1px solid var(--border);
+  }
+  .stack-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+  }
+  .stack-bar strong {
+    color: var(--text);
+  }
+  .reproduce-box {
+    margin-block-start: 2.5rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+  }
+</style>

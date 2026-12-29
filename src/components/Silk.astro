@@ -1,0 +1,130 @@
+---
+// OpsCrew's signature obsidian folded-silk WebGL backdrop (pauses for prefers-reduced-motion).
+interface Props {
+  seed?: number;
+  time?: number;
+  class?: string;
+}
+
+const { seed = 0, time = 0, class: className } = Astro.props;
+---
+
+<canvas
+  class:list={["silk", className]}
+  data-silk={seed}
+  data-silk-time={time}
+  aria-hidden="true"
+></canvas>
+
+<script>
+  const vertexSource = `
+    attribute vec2 position;
+    void main() { gl_Position = vec4(position, 0.0, 1.0); }
+  `;
+
+  const fragmentSource = `
+    precision highp float;
+    uniform vec2 resolution;
+    uniform float time;
+    uniform float seed;
+
+    float sheet(vec2 p, float t) {
+      vec2 q = p;
+      q.x += 0.55 * sin(0.9 * q.y + 0.31 * t + seed) + 0.25 * sin(1.7 * q.y - 0.2 * t);
+      float h = sin(2.2 * q.x + 0.6 * q.y + 0.27 * t);
+      h += 0.6 * sin(1.3 * q.x - 1.1 * q.y - 0.19 * t + 1.7);
+      h += 0.3 * sin(3.4 * q.x + 1.4 * q.y + 0.41 * t + 0.6);
+      return h;
+    }
+
+    void main() {
+      vec2 p = (gl_FragCoord.xy - 0.5 * resolution) / resolution.y * 3.3;
+      float e = 0.003;
+      float h = sheet(p, time);
+      float hx = (sheet(p + vec2(e, 0.0), time) - h) / e;
+      float hy = (sheet(p + vec2(0.0, e), time) - h) / e;
+      vec3 n = normalize(vec3(-hx * 0.42, -hy * 0.42, 1.0));
+      float d = clamp(dot(n, normalize(vec3(-0.6, 0.5, 0.62))), 0.0, 1.0);
+      float shade = smoothstep(0.12, 0.92, d);
+      vec3 dark = vec3(0.016, 0.013, 0.011);
+      vec3 lit = vec3(0.185, 0.155, 0.133);
+      float ridge = exp(-pow((d - 0.55) * 22.0, 2.0)) * 0.22;
+      vec3 color = mix(dark, lit, shade) * (0.78 + 0.22 * d) + lit * ridge;
+      vec2 uv = gl_FragCoord.xy / resolution;
+      float vignette = smoothstep(1.3, 0.3, length(uv - vec2(0.45, 0.5)));
+      vec3 page = vec3(12.0, 10.0, 9.0) / 255.0;
+      gl_FragColor = vec4(max(color * mix(0.75, 1.0, vignette), page), 1.0);
+    }
+  `;
+
+  function compile(gl: WebGLRenderingContext, type: number, source: string) {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
+  }
+
+  function start(canvas: HTMLCanvasElement, still: boolean) {
+    const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false });
+    if (!gl) return;
+    const vs = compile(gl, gl.VERTEX_SHADER, vertexSource);
+    const fs = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
+    const program = gl.createProgram();
+    if (!vs || !fs || !program) return;
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    gl.useProgram(program);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, "position");
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    const resolution = gl.getUniformLocation(program, "resolution");
+    const time = gl.getUniformLocation(program, "time");
+    gl.uniform1f(gl.getUniformLocation(program, "seed"), Number(canvas.dataset.silk || 0));
+
+    const startTime = Number(canvas.dataset.silkTime || 0);
+    let visible = false;
+    let frame = 0;
+    const draw = (now: number) => {
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = Math.round(canvas.clientWidth * ratio);
+      const h = Math.round(canvas.clientHeight * ratio);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        gl.viewport(0, 0, w, h);
+      }
+      gl.uniform2f(resolution, w, h);
+      gl.uniform1f(time, still ? startTime : startTime + now / 1000);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (visible && !still) frame = requestAnimationFrame(draw);
+    };
+
+    new IntersectionObserver((entries) => {
+      visible = entries[0]?.isIntersecting ?? false;
+      cancelAnimationFrame(frame);
+      if (visible) frame = requestAnimationFrame(draw);
+    }).observe(canvas);
+    draw(0);
+  }
+
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-silk]")) {
+    start(canvas, still);
+  }
+</script>
+
+<style>
+  .silk {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    background: radial-gradient(80% 70% at 45% 55%, #2a221c 0%, #0c0a09 75%);
+  }
+</style>

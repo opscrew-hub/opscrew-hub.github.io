@@ -1,0 +1,97 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CtaBanner from "../../components/CtaBanner.astro";
+import { SITE } from "../../data/site";
+
+const caseStudies = (await getCollection("caseStudies")).sort((a, b) => a.data.order - b.data.order);
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "AI DevOps", item: SITE.url + "/" },
+    { "@type": "ListItem", position: 2, name: "Case Studies", item: SITE.url + "/case-studies/" },
+  ],
+};
+---
+
+<BaseLayout
+  title="AI DevOps Case Studies & Production Benchmarks — OpsCrew"
+  description="Real-world AI DevOps architecture case studies: cutting PaaS cloud bills by 80%+, hardening multi-service stacks with WireGuard, shipping infra from Claude Code/Codex via MCP, and zero-downtime cloud migrations."
+  keywords={["AI DevOps case studies", "PaaS to Hetzner migration", "MCP DevOps workflow", "zero-downtime cloud migration", "OpsCrew"]}
+  jsonLd={breadcrumbSchema}
+>
+  <section class="section">
+    <div class="container">
+      <nav aria-label="Breadcrumb" class="breadcrumb">
+        <a href="/">AI DevOps</a> <span aria-hidden="true">/</span> <span>Case Studies</span>
+      </nav>
+
+      <div class="section-head" style="margin-block-start: 1rem;">
+        <p class="kicker">Architecture case studies & reference benchmarks</p>
+        <h1>AI DevOps in production: case studies</h1>
+        <p class="lead">
+          Detailed deployment blueprints showing before-and-after cloud spend, security posture, and exact OpsCrew CLI commands across modern web stacks.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {
+          caseStudies.map((cs) => (
+            <article class="panel panel-link">
+              <div class="meta-row">
+                <span class="meta-accent">{cs.data.category}</span>
+                <span>{cs.data.cloudTarget}</span>
+              </div>
+              <h2 style="font-size: 1.35rem; margin: 0;">
+                <a style="color: var(--text); text-decoration: none;" href={`/case-studies/${cs.id}/`}>
+                  {cs.data.title}
+                </a>
+              </h2>
+              <p style="margin: 0; color: var(--text-secondary);">{cs.data.description}</p>
+              <div class="metrics-strip">
+                {cs.data.metrics.map((m) => (
+                  <div>
+                    <strong style="display: block; font-size: 1.2rem; color: var(--accent-strong);">{m.value}</strong>
+                    <span style="font-size: 0.78rem; color: var(--text-muted);">{m.label}</span>
+                  </div>
+                ))}
+              </div>
+              <a href={`/case-studies/${cs.id}/`} style="font-weight: 600; text-decoration: none;">
+                Read full case study →
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <CtaBanner />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .breadcrumb {
+    display: flex;
+    gap: 0.45rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  .breadcrumb a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  .metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-block: 0.9rem;
+    margin-block-start: auto;
+    border-block: 1px solid var(--border);
+  }
+</style>

@@ -1,0 +1,375 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CopyCommand from "../../components/CopyCommand.astro";
+import MediaFrame from "../../components/MediaFrame.astro";
+import FaqAccordion from "../../components/FaqAccordion.astro";
+import CtaBanner from "../../components/CtaBanner.astro";
+import { SITE } from "../../data/site";
+
+export async function getStaticPaths() {
+  const hubs = await getCollection("hubs");
+  return hubs.map((hub) => ({
+    params: { slug: hub.id },
+    props: { hub },
+  }));
+}
+
+const { hub } = Astro.props;
+const { Content, headings } = await render(hub);
+
+const allHubs = await getCollection("hubs");
+const allCases = await getCollection("caseStudies");
+
+const relatedHubs = allHubs.filter((h) => hub.data.relatedHubs.includes(h.id));
+const relatedCases = allCases.filter((c) => hub.data.relatedCaseStudies.includes(c.id));
+
+const canonicalPath = `/hubs/${hub.id}/`;
+const pageUrl = new URL(canonicalPath, SITE.url).toString();
+
+const hubMediaMap: Record<string, { type: "video" | "image"; src: string; poster?: string; alt: string; label: string; caption: string }> = {
+  "ai-devops": {
+    type: "image",
+    src: SITE.media.architectureDiagram,
+    alt: "OpsCrew AI DevOps architecture diagram",
+    label: "Official architecture",
+    caption: "From Git repository to OpenTofu, Docker, Caddy, and hardened production servers.",
+  },
+  "ai-devops-agents-mcp": {
+    type: "image",
+    src: SITE.media.headerGif,
+    alt: "OpsCrew AI DevOps CLI and MCP workflow animation",
+    label: "Live CLI & MCP flow",
+    caption: "Run the same hash-approved workflow inside Claude Code, Codex, Antigravity, or your terminal.",
+  },
+  "zero-downtime-deployment": {
+    type: "image",
+    src: SITE.media.deployFlowDiagram,
+    alt: "OpsCrew zero-downtime deploy flow with kamal-proxy behind Caddy",
+    label: "Zero-downtime deploy flow",
+    caption: "One-off migrations, 60-second health check, 30-second draining, and rollback by digest.",
+  },
+  "ai-devops-security-hardening": {
+    type: "video",
+    src: SITE.media.dashboardVideo,
+    poster: SITE.media.architectureDiagram,
+    alt: "OpsCrew Hosted Dashboard security and drift checks video",
+    label: "Security & drift checks",
+    caption: "Live walkthrough of OpsCrew's drift checks, security findings, and approval gates.",
+  },
+  "ai-devops-multi-cloud-vps": {
+    type: "video",
+    src: SITE.media.dashboardVideo,
+    poster: SITE.media.architectureDiagram,
+    alt: "OpsCrew multi-cloud dashboard and spend forecasting video",
+    label: "Multi-cloud overview",
+    caption: "Monitor Hetzner, AWS, GCP, Azure, and self-managed VPS deployments in one place.",
+  },
+  "ai-devops-vs-paas": {
+    type: "video",
+    src: SITE.media.dashboardVideo,
+    poster: SITE.media.architectureDiagram,
+    alt: "OpsCrew Hosted Dashboard vs PaaS walkthrough video",
+    label: "Hosted dashboard walkthrough",
+    caption: "PaaS-grade visibility with 100% Git-owned OpenTofu, Docker, and CI/CD.",
+  },
+};
+
+const media = hubMediaMap[hub.id] ?? hubMediaMap["ai-devops"];
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: hub.data.seoTitle,
+  description: hub.data.description,
+  dateModified: hub.data.updatedDate,
+  author: { "@type": "Organization", name: "OpsCrew", url: SITE.mainDomain },
+  publisher: { "@type": "Organization", name: "OpsCrew", url: SITE.mainDomain },
+  mainEntityOfPage: pageUrl,
+  keywords: [hub.data.primaryKeyword, ...hub.data.secondaryKeywords].join(", "),
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "AI DevOps", item: SITE.url + "/" },
+    { "@type": "ListItem", position: 2, name: "Topic Hubs", item: SITE.url + "/hubs/" },
+    { "@type": "ListItem", position: 3, name: hub.data.title, item: pageUrl },
+  ],
+};
+---
+
+<BaseLayout
+  title={hub.data.seoTitle}
+  description={hub.data.description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  keywords={[hub.data.primaryKeyword, ...hub.data.secondaryKeywords]}
+  jsonLd={[articleSchema, breadcrumbSchema]}
+>
+  <article class="hub-page">
+    <header class="hub-hero">
+      <div class="container">
+        <nav aria-label="Breadcrumb" class="breadcrumb">
+          <a href="/">AI DevOps</a> <span aria-hidden="true">/</span>
+          <a href="/hubs/">Topic Hubs</a> <span aria-hidden="true">/</span>
+          <span>{hub.data.badge}</span>
+        </nav>
+
+        <div class="hub-hero-grid">
+          <div style="display: grid; gap: 1rem;">
+            <div class="meta-row">
+              <span class="meta-accent">{hub.data.badge}</span>
+              <span>{hub.data.readingTime}</span>
+              <span>Updated {hub.data.updatedDate}</span>
+            </div>
+            <h1 style="margin: 0;">{hub.data.title}</h1>
+            <p class="lead" style="margin: 0;">{hub.data.description}</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-block-start: 0.25rem;">
+              <a class="btn btn-primary" href={SITE.cta.startFree} target="_blank" rel="noopener noreferrer">
+                Start Free on Hosted Dashboard
+              </a>
+              <CopyCommand command={hub.data.cliCommand} />
+            </div>
+          </div>
+
+          <aside class="hero-stat-card">
+            <span class="kicker">Key benchmark</span>
+            <strong class="hero-stat-num">{hub.data.heroStat.value}</strong>
+            <p style="margin: 0; color: var(--text-secondary); font-size: 0.92rem;">
+              {hub.data.heroStat.label}
+            </p>
+            <a href={SITE.cta.pricing} target="_blank" rel="noopener noreferrer" style="font-weight: 600; font-size: 0.9rem;">
+              Compare Hosted Plans ↗
+            </a>
+          </aside>
+        </div>
+      </div>
+    </header>
+
+    <div class="container hub-layout">
+      <div class="hub-main">
+        <div style="margin-block-end: 2rem;">
+          <MediaFrame
+            type={media.type}
+            src={media.src}
+            poster={media.poster}
+            alt={media.alt}
+            label={media.label}
+            caption={media.caption}
+          />
+        </div>
+
+        <section class="takeaways" aria-label="Key takeaways">
+          <h2 style="font-size: 1.1rem; margin: 0 0 0.65rem;">Key takeaways</h2>
+          <ul style="margin: 0; padding-inline-start: 1.2rem; display: grid; gap: 0.4rem; color: var(--text-secondary);">
+            {hub.data.keyTakeaways.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <div style="margin-block-start: 3rem;">
+          <FaqAccordion heading={`${hub.data.badge}: frequently asked questions`} items={hub.data.faqs} />
+        </div>
+      </div>
+
+      <aside class="hub-sidebar" aria-label="On this page and quick actions">
+        {
+          headings.filter((h) => h.depth === 2).length > 0 && (
+            <nav class="sidebar-card" aria-label="Table of contents">
+              <div class="sidebar-title">On this page</div>
+              <ul class="toc-list">
+                {headings
+                  .filter((h) => h.depth === 2)
+                  .map((h) => (
+                    <li>
+                      <a href={`#${h.slug}`}>{h.text}</a>
+                    </li>
+                  ))}
+              </ul>
+            </nav>
+          )
+        }
+
+        <div class="sidebar-card sidebar-cta">
+          <div class="sidebar-title">Deploy with OpsCrew</div>
+          <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">
+            Run the open-source CLI locally or manage multi-repo approvals, live logs, and drift alerts in the Hosted Dashboard.
+          </p>
+          <a class="btn btn-primary btn-sm" href={SITE.cta.startFree} target="_blank" rel="noopener noreferrer">
+            Start Free Dashboard
+          </a>
+          <a class="btn btn-secondary btn-sm" href={SITE.cta.pricing} target="_blank" rel="noopener noreferrer">
+            View Pricing
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    {
+      (relatedHubs.length > 0 || relatedCases.length > 0) && (
+        <section class="section section-alt" aria-label="Related hubs and case studies">
+          <div class="container">
+            <h2 style="margin-block-end: 1.5rem;">Continue exploring AI DevOps</h2>
+            <div class="grid-3">
+              {relatedHubs.map((rh) => (
+                <article class="panel panel-link">
+                  <span class="meta-accent" style="font-size: 0.84rem;">Topic hub</span>
+                  <h3 style="margin: 0;">
+                    <a style="color: var(--text); text-decoration: none;" href={`/hubs/${rh.id}/`}>
+                      {rh.data.title}
+                    </a>
+                  </h3>
+                  <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">{rh.data.description}</p>
+                  <a href={`/hubs/${rh.id}/`} style="font-weight: 600; text-decoration: none; margin-block-start: auto;">
+                    Open hub →
+                  </a>
+                </article>
+              ))}
+              {relatedCases.map((rc) => (
+                <article class="panel panel-link">
+                  <span class="meta-accent" style="font-size: 0.84rem;">Case study</span>
+                  <h3 style="margin: 0;">
+                    <a style="color: var(--text); text-decoration: none;" href={`/case-studies/${rc.id}/`}>
+                      {rc.data.title}
+                    </a>
+                  </h3>
+                  <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">{rc.data.description}</p>
+                  <a href={`/case-studies/${rc.id}/`} style="font-weight: 600; text-decoration: none; margin-block-start: auto;">
+                    Read case study →
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section">
+      <div class="container">
+        <CtaBanner cliCommand={hub.data.cliCommand} />
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-block-end: 1.25rem;
+  }
+
+  .breadcrumb a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .hub-hero {
+    padding-block: clamp(2.25rem, 5vw, 3.75rem);
+    background: var(--bg-elevated);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .hub-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (max-width: 56rem) {
+    .hub-hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .hero-stat-card {
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 1.35rem;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .hero-stat-num {
+    font-size: 2.25rem;
+    line-height: 1.1;
+    color: var(--accent-strong);
+  }
+
+  .hub-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17.5rem;
+    gap: 2.5rem;
+    padding-block: 3rem;
+    align-items: start;
+  }
+
+  @media (max-width: 62rem) {
+    .hub-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .takeaways {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.4rem;
+    margin-block-end: 2rem;
+  }
+
+  .hub-sidebar {
+    position: sticky;
+    inset-block-start: 5.75rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .sidebar-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.15rem;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .sidebar-cta {
+    border-color: var(--border-strong);
+  }
+
+  .sidebar-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.875rem;
+  }
+
+  .toc-list a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .toc-list a:hover {
+    color: var(--accent-strong);
+  }
+</style>
